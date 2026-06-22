@@ -1,0 +1,106 @@
+---
+title: "Botanica Iris — Analyse exploratoire du dataset Iris"
+subtitle: "Derrière chaque pétale, une vérité statistique"
+authors: "Assmine AHAMADA, Antuat ABDALLAH, Noémie FERAUD"
+date: "`r Sys.Date()`"
+output:
+  pdf_document:
+    toc: true
+    number_sections: true
+geometry: margin=2.5cm
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(dplyr)
+library(knitr)
+data(iris)
+```
+
+# Introduction et objectifs
+
+Le jeu de données *Iris* rassemble 150 fleurs réparties en trois espèces
+(*setosa*, *versicolor*, *virginica*), décrites par quatre mesures : longueur
+et largeur des sépales et des pétales.
+
+Cette analyse exploratoire vise à répondre à trois questions :
+
+1. Quelles sont les relations entre les variables ?
+2. Peut-on prédire l'espèce d'une fleur à partir de ses mesures ?
+3. Comment identifier les valeurs aberrantes ?
+
+# Méthodologie
+
+L'analyse a été menée sous **R**, avec les packages `dplyr` (manipulation),
+`tidyr` (restructuration) et `ggplot2` (visualisation). La démarche suit quatre
+étapes : exploration, statistiques descriptives, visualisation, puis synthèse.
+
+# Exploration des données
+
+Le dataset contient **150 observations** et **5 variables** (4 quantitatives,
+1 qualitative). Les classes sont **parfaitement équilibrées** (50 fleurs par
+espèce) et il n'y a **aucune valeur manquante** : aucune étape de nettoyage
+n'a été nécessaire. Dès cette étape, les mesures de **pétales** se distinguent
+par une dispersion bien plus forte que celles des sépales.
+
+# Statistiques descriptives et corrélations
+
+```{r stats}
+iris %>%
+  group_by(Species) %>%
+  summarise(
+    `Pétale long.` = round(mean(Petal.Length), 2),
+    `Pétale larg.` = round(mean(Petal.Width), 2),
+    `Sépale long.` = round(mean(Sepal.Length), 2),
+    `Sépale larg.` = round(mean(Sepal.Width), 2)
+  ) %>%
+  kable(caption = "Moyennes des mesures par espèce (cm)")
+```
+
+Les pétales séparent radicalement les espèces (1,46 / 4,26 / 5,55 cm en moyenne).
+*Setosa* est la plus homogène et possède, fait notable, les sépales les plus larges.
+
+![Matrice de corrélation des mesures](C:/school/Project_R1_iris/figures/heatmap_correlation.png){width=75%}
+
+La corrélation la plus forte relie **longueur et largeur des pétales (0,96)** :
+ces deux variables sont quasi redondantes. À l'inverse, `Sepal.Width` se comporte
+à part, faiblement voire négativement corrélée au reste.
+
+# Visualisations et tendances
+
+![Distribution des mesures par espèce](C:/school/Project_R1_iris/figures/histogrammes.png){width=90%}
+
+Les histogrammes révèlent une distribution **bimodale** des pétales : un pic
+*setosa* isolé, un vide, puis *versicolor* et *virginica*. Les sépales se
+recouvrent largement.
+
+![Boxplots et valeurs aberrantes](C:/school/Project_R1_iris/figures/boxplots.png){width=90%}
+
+Les boîtes des pétales ne se chevauchent pas (séparation nette), contrairement à
+celles des sépales. Environ 9 valeurs aberrantes apparaissent, proches des boîtes :
+fleurs atypiques mais plausibles, donc **conservées**.
+
+![Séparation des espèces par les pétales](C:/school/Project_R1_iris/figures/scatter_regle.png){width=80%}
+
+Le nuage de points confirme la séparation : *setosa* est totalement isolée, tandis
+que *versicolor* et *virginica* forment une diagonale (reflet de la corrélation
+0,96) et ne se touchent qu'à leur frontière.
+
+# Réponses aux problématiques
+
+**1. Relations entre variables :** les pétales sont fortement corrélés entre eux
+et discriminent les espèces ; les sépales jouent un rôle secondaire.
+
+**2. Prédiction de l'espèce :** oui. La règle *« longueur de pétale < 2,5 cm
+=> setosa »* classe un tiers du dataset **sans aucune erreur**. La seule difficulté
+résiduelle est la frontière *versicolor* / *virginica*.
+
+**3. Valeurs aberrantes :** identifiées via les boxplots (méthode de l'écart
+interquartile). Rares et proches des distributions, elles ont été conservées.
+
+# Conclusion
+
+Quatre mesures suffisent à identifier presque parfaitement l'espèce d'un iris,
+les pétales portant l'essentiel de l'information. Ce qui n'était qu'un tableau de
+chiffres est devenu une carte lisible : la nature, ici, parle bel et bien en
+statistiques.
